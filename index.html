@@ -45,6 +45,29 @@ label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px;color:#3741
 .lg{font-size:12px;border-left:3px solid var(--l);padding:2px 0 2px 8px;margin:6px 0}.lg small{color:var(--m)}
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:20;max-width:90%}
 .lock{padding:60px 24px;text-align:center}.lock h1{color:var(--r)}
+
+/* ===== Responsif: tablet & komputer ===== */
+@media(min-width:600px){
+ .app{max-width:760px}.nv div{max-width:760px}
+ .grid{grid-template-columns:repeat(4,1fr)}
+ .pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px;align-items:start}
+ .pg>*:not(.it){grid-column:1/-1}
+ .pg .cd,.pg .mot,.pg .it{margin:0}
+ #pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+ #pl .it{margin:0}
+ .ov{align-items:center}.sh{border-radius:20px;max-width:560px;max-height:88vh}
+}
+@media(min-width:900px){
+ body{padding:0 0 20px 220px}
+ .app{max-width:1100px;padding:0 24px}
+ .hd{border-radius:0 0 20px 20px}
+ .nv{top:0;bottom:auto;right:auto;width:220px;height:100vh;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--l);padding:20px 10px}
+ .nv div{flex-direction:column;max-width:none;gap:4px}
+ .nv button{flex:none;display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;font-size:14px;border:0;border-radius:12px}
+ .nv button i{display:inline;font-size:18px}
+ .nv button.on{background:#fde8ea}
+ .toast{bottom:30px}
+}
 </style></head><body>
 <div class="app"><div class="hd"><div class="logo">HONDA<br>MPM</div><div class="g"><small id="sp">Selamat datang,</small><h1 id="nm">CRM Honda</h1><small id="jb"></small></div><div class="bell" onclick="go('fu')">🔔<b id="bc">0</b></div></div>
 <div class="bn" id="bn"></div><div class="pg" id="main"></div></div>
@@ -193,7 +216,7 @@ function vSet(){
   return`<div class="cd"><h3>Profil & Target</h3><label>Nama salesman</label><input id="s_n" value="${esc(c.NAMA_SALESMAN)}"><label>Jabatan</label><input id="s_j" value="${esc(c.JABATAN)}"><label>Target bulanan (unit)</label><input id="s_t" inputmode="numeric" value="${esc(c.TARGET_BULANAN)}"></div>
   <div class="cd"><h3>Template WhatsApp</h3><small style="color:var(--m)">Variabel: {nama} {motor} {salesman}</small>${[1,2,3].map(n=>`<label>FU ${n}</label><textarea id="s_f${n}" rows="4">${esc(t['FU'+n])}</textarea>`).join('')}</div>
   <button class="btn" style="width:100%;margin-top:10px" onclick="saveSet()">Simpan Pengaturan</button>
-  <p class="empty">Master data motor/warna/leasing & sumber leads diedit langsung di sheet MASTER_DATA.</p>`}
+  <p class="empty">Master data motor, harga, leasing & sumber leads diedit langsung di sheet MASTER_DATA.</p>`}
 async function saveSet(){const v=k=>$('#s_'+k).value;
   try{await call('saveSettings',{config:{NAMA_SALESMAN:v('n'),JABATAN:v('j'),TARGET_BULANAN:v('t')},templates:{FU1:v('f1'),FU2:v('f2'),FU3:v('f3')}});toast('Pengaturan tersimpan');D=null;ST=null;load()}catch(e){toast(e.message)}}
 render();load();
