@@ -46,6 +46,10 @@ label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px;color:#3741
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;z-index:20;max-width:90%}
 .lock{padding:60px 24px;text-align:center}.lock h1{color:var(--r)}
 
+
+.tm{text-align:right;font-size:11px;line-height:1.3;white-space:nowrap}.tm b{display:block;font-size:17px;font-variant-numeric:tabular-nums}.dl{display:none}
+@media(min-width:600px){.dl{display:inline}.ds{display:none}.tm{font-size:13px}.tm b{font-size:22px}}
+.cbw{position:relative}.cbl{display:none;position:absolute;left:0;right:0;top:100%;z-index:30;background:#fff;border:1.5px solid var(--l);border-radius:11px;max-height:220px;overflow:auto;box-shadow:0 6px 18px #0003;margin-top:2px}.cbl div{padding:10px 12px;font-size:14px;border-bottom:1px solid #f1f1f1;cursor:pointer}.cbl div:hover{background:#fde8ea}.cbl .cbn{color:var(--m);cursor:default}
 /* ===== Responsif: tablet & komputer ===== */
 @media(min-width:600px){
  .app{max-width:760px}.nv div{max-width:760px}
@@ -69,7 +73,7 @@ label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px;color:#3741
  .toast{bottom:30px}
 }
 </style></head><body>
-<div class="app"><div class="hd"><div class="logo">HONDA<br>MPM</div><div class="g"><small id="sp">Selamat datang,</small><h1 id="nm">CRM Honda</h1><small id="jb"></small></div><div class="bell" onclick="go('fu')">🔔<b id="bc">0</b></div></div>
+<div class="app"><div class="hd"><div class="logo">HONDA<br>MPM</div><div class="g"><small id="sp">Selamat datang,</small><h1 id="nm">CRM Honda</h1><small id="jb"></small></div><div class="tm"><span class="dl" id="tdl"></span><span class="ds" id="tds"></span><b id="tck"></b></div><div class="bell" onclick="go('fu')">🔔<b id="bc">0</b></div></div>
 <div class="bn" id="bn"></div><div class="pg" id="main"></div></div>
 <div class="nv"><div id="nav"></div></div><div id="ov"></div>
 <script>
@@ -82,6 +86,10 @@ const rp=n=>n===''||n==null?'-':'Rp '+Number(n).toLocaleString('id-ID');
 const fd=s=>{if(!s)return'-';const d=new Date(s);return isNaN(d)?s:d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})};
 const fdt=s=>{if(!s)return'-';const d=new Date(s);return isNaN(d)?s:d.toLocaleString('id-ID',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})};
 const BLN=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function tick(){const n=new Date(),o={day:'numeric',year:'numeric'};
+ $('#tdl').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ $('#tds').textContent=n.toLocaleDateString('id-ID',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+ $('#tck').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).replace(/\./g,':')}
 let CUR={},D=null,P=[],tab='home',fuT=1,dT='deal',qs='',fl='semua',FUL=[],DL=null,ST=null;
 try{D=JSON.parse(localStorage.getItem('crm_dash'))}catch(e){}
 const NAV=[['home','🏠','Beranda'],['pros','👥','Prospek'],['fu','🔔','Follow-Up'],['deal','🛒','Deal & RO'],['set','⚙️','Pengaturan']];
@@ -118,7 +126,7 @@ function render(){
 /* ---------- BERANDA ---------- */
 function vHome(){
   if(!D)return'<div class="empty">Memuat…</div>';
-  const fu=D.fu,tot=fu[0]+fu[1]+fu[2],pct=D.target?Math.min(100,Math.round(D.roBulan/D.target*100)):0,sisa=Math.max(0,D.target-D.roBulan),mx=Math.max(1,...D.chart.map(c=>c.n));
+  const fu=D.fu,tot=fu[0]+fu[1]+fu[2],pct=D.target?Math.min(100,Math.round(D.roBulan/D.target*100)):0,sisa=Math.max(0,D.target-D.roBulan),mx=Math.max(1,...D.chart.map(c=>c.n)),nw=new Date(),hrs=new Date(nw.getFullYear(),nw.getMonth()+1,0).getDate()-nw.getDate()+1,per=sisa/hrs,nf=x=>x.toLocaleString('id-ID',{maximumFractionDigits:1});
   return`<div class="grid">
   <div class="st"><i>👥</i><b>${D.prospek}</b><span>Prospek Aktif</span><small>Total leads: ${D.totalLeads}</small></div>
   <div class="st"><i>🔔</i><b>${tot}</b><span>Antrean FU Aktif</span><small>${D.fuJam.join('j · ')}j</small></div>
@@ -128,7 +136,7 @@ function vHome(){
   ${tot?`<div class="acts"><span class="bd r">FU 1: ${fu[0]}</span><span class="bd y">FU 2: ${fu[1]}</span><span class="bd g">FU 3: ${fu[2]}</span></div>`:'<small style="color:var(--m)">Belum ada antrean FU jatuh tempo saat ini.</small>'}</div>
   <div style="margin-top:10px"><button class="btn" style="width:100%" onclick="leadForm()">+ Input Leads</button></div>
   <div class="cd"><h3>📊 Grafik Penjualan <small style="color:var(--m);font-weight:400">4 Bulan Terakhir</small></h3><div class="chart">${D.chart.map((c,i)=>`<div class="${i===3?'on':''}"><b>${c.n}</b><u style="height:${Math.max(4,c.n/mx*80)}px"></u>${BLN[+c.k.slice(5)-1]}</div>`).join('')}</div></div>
-  <div class="mot">🏆 <b>Semangat, ${esc(D.nama)}!</b><br>${sisa?`Masih ada ${sisa} unit lagi untuk mencapai target bulan ini.`:'Target bulan ini tercapai. Mantap!'}</div>`;
+  <div class="mot">🏆 <b>Semangat, ${esc(D.nama)}!</b><br>${sisa?`Target bulan ini kurang <b>${sisa} unit</b>. Sisa <b>${hrs} hari</b> (termasuk hari ini), jadi butuh rata-rata <b>${nf(per)} unit/hari</b>${per<1?` (sekitar 1 unit tiap ${nf(hrs/sisa)} hari)`:''}.`:'Target bulan ini tercapai. Mantap!'}</div>`;
 }
 /* ---------- PROSPEK ---------- */
 function vPros(){
@@ -152,7 +160,12 @@ async function detail(id){
   <button class="btn x" style="width:100%;margin-top:12px" onclick="closeS()">Tutup</button>`)}catch(e){closeS();toast(e.message)}
 }
 async function react(id){try{await call('reactivate',{id});toast('FU dijadwalkan ulang');closeS();load()}catch(e){toast(e.message)}}
-function selMotor(id,val,ev){const L=(D.master||{}).Motor||[],x=val&&!L.includes(val)?[val].concat(L):L;return`<select id="${id}" ${ev||''}><option value="">- pilih unit -</option>${x.map(m=>`<option ${m===val?'selected':''}>${esc(m)}</option>`).join('')}</select>`}
+function selMotor(id,val,cb){return`<div class="cbw"><input id="${id}" autocomplete="off" placeholder="Ketik / pilih unit… (mis. beat)" value="${esc(val)}" data-init="${esc(val)}" data-cb="${cb||''}" onfocus="cbOpen('${id}')" oninput="cbOpen('${id}')" onblur="cbBlur('${id}')" onkeydown="if(event.key==='Enter'){event.preventDefault();cbFirst('${id}')}"><div class="cbl" id="${id}_l"></div></div>`}
+function cbRes(id){const q=$('#'+id).value.toLowerCase().split(/\s+/).filter(Boolean);return((D.master||{}).Motor||[]).filter(m=>q.every(t=>m.toLowerCase().includes(t)))}
+function cbOpen(id){const r=cbRes(id),l=$('#'+id+'_l');l.innerHTML=r.length?r.map(m=>`<div data-v="${esc(m)}" onclick="cbPick('${id}',this.dataset.v)">${esc(m)}</div>`).join(''):'<div class="cbn">Unit tidak ditemukan</div>';l.style.display='block'}
+function cbPick(id,v){const i=$('#'+id);i.value=v;i.dataset.init=v;$('#'+id+'_l').style.display='none';const f=window[i.dataset.cb];if(f)f()}
+function cbFirst(id){const r=cbRes(id);if(r.length)cbPick(id,r[0])}
+function cbBlur(id){setTimeout(()=>{const i=$('#'+id);if(!i)return;$('#'+id+'_l').style.display='none';const L=(D.master||{}).Motor||[],v=i.value.trim(),m=L.find(x=>x.toLowerCase()===v.toLowerCase());if(m){if(m!==i.value)cbPick(id,m)}else if(v&&v!==i.dataset.init){i.value='';toast('Pilih unit dari daftar')}},200)}
 function opts(a){return(a||[]).map(x=>`<option value="${esc(x)}">`).join('')}
 function leadForm(v){v=v||{};const M=D.master||{};
   sheet(`<h2>${v.id?'Edit Pelanggan':'Input Leads Baru'}</h2>
@@ -200,7 +213,7 @@ async function pu(id){if(!confirm('Kembalikan pelanggan ini ke Prospek untuk pem
 function dealForm(id){const M=D.master||{};
   sheet(`<h2>Input Deal</h2><label>Pelanggan</label><input disabled value="${esc(CUR.nama)} (${esc(id)})"><input type="hidden" id="d_id" value="${esc(id)}">
   <label>Jenis pembelian *</label><select id="d_j" onchange="$('#dk').style.display=this.value==='Kredit'?'block':'none';$('#dc').style.display=this.value==='Cash'?'block':'none'"><option>Cash</option><option>Kredit</option></select>
-  <label>Motor / varian *</label>${selMotor('d_m','','onchange="pickMotor()"')}
+  <label>Motor / varian *</label>${selMotor('d_m','','pickMotor')}
     <label>Harga transaksi (Rp)</label><input id="d_h" inputmode="numeric">
   <div id="dc"><label>Status penyerahan</label><select id="d_s"><option>Belum diserahkan</option><option>Sudah diserahkan</option></select></div>
   <div id="dk" style="display:none"><label>DP (Rp)</label><input id="d_dp" inputmode="numeric"><label>Tenor (bulan)</label><input id="d_t" inputmode="numeric"><label>Leasing *</label><input id="d_l" list="dls"><datalist id="dls">${opts(M.Leasing)}</datalist><label>Tanggal pengajuan</label><input id="d_tp" type="date" value="${new Date().toISOString().slice(0,10)}"></div>
@@ -219,5 +232,5 @@ function vSet(){
   <p class="empty">Master data motor, harga, leasing & sumber leads diedit langsung di sheet MASTER_DATA.</p>`}
 async function saveSet(){const v=k=>$('#s_'+k).value;
   try{await call('saveSettings',{config:{NAMA_SALESMAN:v('n'),JABATAN:v('j'),TARGET_BULANAN:v('t')},templates:{FU1:v('f1'),FU2:v('f2'),FU3:v('f3')}});toast('Pengaturan tersimpan');D=null;ST=null;load()}catch(e){toast(e.message)}}
-render();load();
+render();load();tick();setInterval(tick,1000);
 </script></body></html>
